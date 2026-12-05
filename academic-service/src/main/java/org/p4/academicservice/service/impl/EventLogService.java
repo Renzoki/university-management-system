@@ -24,7 +24,7 @@ public class EventLogService {
         EventLog log = new EventLog(actorId, actorIp, actorRole, action, personId, personRole, timeStamp);
         return repository.save(log);
     }
-
+    
     public void markAsSuccessful(EventLog log){
         log.setStatus(ActionStatus.SUCCESS);
         repository.save(log);

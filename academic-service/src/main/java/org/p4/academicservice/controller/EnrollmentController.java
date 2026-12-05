@@ -182,7 +182,8 @@ public class EnrollmentController {
             @PathVariable UUID enrollmentId,
             HttpServletRequest request
     ){
-        EventLog log = logService.logEvent(admin.id(), request.getRemoteAddr(), admin.role(), Action.DELETE_ENROLLMENT, null, null);
+        UUID studentId = enrollmentService.getEnrollmentStudentId(enrollmentId);
+        EventLog log = logService.logEvent(admin.id(), request.getRemoteAddr(), admin.role(), Action.DELETE_ENROLLMENT, studentId, UserRole.STUDENT);
         enrollmentService.deleteEnrollment(enrollmentId);
         logService.markAsSuccessful(log);
         return ResponseEntity.noContent().build();

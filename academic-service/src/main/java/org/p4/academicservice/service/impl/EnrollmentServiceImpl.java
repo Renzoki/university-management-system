@@ -34,6 +34,13 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     }
 
     @Override
+    public UUID getEnrollmentStudentId(UUID enrollmentId){
+        Enrollment enrollment =  enrollmentRepository.findById(enrollmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Enrollment", "id", enrollmentId));
+         return enrollment.getStudent().getId();
+    }
+
+    @Override
     public List<Enrollment> getStudentEnrollments(UUID studentId) {
         Student student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Student", "id", studentId));

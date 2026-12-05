@@ -7,6 +7,9 @@ import java.util.List;
 import java.util.UUID;
 
 public interface EnrollmentService {
+
+    UUID getEnrollmentStudentId(UUID enrollmentId);
+
     /**
      * Retrieves all enrollments of the specified student.
      *

@@ -21,6 +21,7 @@ public class EventLog {
     @Column(name = "user_ip", nullable = false, updatable = false)
     private String userIp;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "user_role", updatable = false)
     private UserRole userRole;
 
@@ -44,8 +45,8 @@ public class EventLog {
     public EventLog() {}
 
     public EventLog(String userIdentifier, String userIp, UserRole role, Action action, LocalDateTime timeStamp) {
-        this.userRole = role;
         this(userIdentifier, userIp, action, timeStamp);
+        this.userRole = role;
     }
 
     public EventLog(String userIdentifier, String userIp, Action action, LocalDateTime timeStamp) {

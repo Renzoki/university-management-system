@@ -29,6 +29,9 @@ public class SecurityConfiguration {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/auth/security-questions").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/auth/security-answers").authenticated()
+
                 )
 
         .addFilterBefore(

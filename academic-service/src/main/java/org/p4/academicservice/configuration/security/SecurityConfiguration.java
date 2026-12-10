@@ -53,7 +53,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.DELETE, "/courses/{courseId}").hasRole("ADMIN")
 
                         // ====== STUDENTS ======
-                        .requestMatchers(HttpMethod.GET, "/students/self").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/students/self").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.GET, "/students/{studentId}").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/students").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/students").hasRole("ADMIN")

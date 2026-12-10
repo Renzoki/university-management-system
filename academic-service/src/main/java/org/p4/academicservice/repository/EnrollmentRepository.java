@@ -20,7 +20,8 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, UUID> {
 
     boolean existsByStudentIdAndCourseIdAndStatus(UUID studentId, UUID courseId, EnrollmentStatus status);
     Optional<Enrollment> findByIdAndStudentId(UUID enrollmentId, UUID studentId);
-    Optional<Enrollment> findByStudentIdAndCourseId(UUID studentId, UUID courseId);
+    Optional<Enrollment> findByStudentIdAndCourseIdAndStatusNot(
+            UUID studentId, UUID courseId, EnrollmentStatus status);
     boolean existsByCourseIdAndStatus(UUID courseId, EnrollmentStatus status);
     List<Enrollment> findByCourseId(UUID id);
     List<Enrollment> findByCourse_CourseCode(String courseCode);

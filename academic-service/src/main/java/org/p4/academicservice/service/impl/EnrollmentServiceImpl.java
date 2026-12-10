@@ -71,6 +71,10 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             throw new CourseNotOfferedException(courseId);
         }
 
+        if (course.getFaculty() == null) {
+            throw new CourseHasNoFacultyAssignedException(courseId);
+        }
+
         if(enrollmentRepository.existsByStudentIdAndCourseIdAndStatus(studentId, courseId, EnrollmentStatus.ACTIVE)){
             throw new StudentAlreadyEnrolledInCourseException(studentId, course.getCourseCode());
         }

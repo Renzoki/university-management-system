@@ -4,6 +4,7 @@ import org.p4.academicservice.exception.*;
 import org.p4.academicservice.model.dto.request.SetGradeRequest;
 import org.p4.academicservice.model.entity.Course;
 import org.p4.academicservice.model.entity.Enrollment;
+import org.p4.academicservice.model.entity.Faculty;
 import org.p4.academicservice.model.entity.Grade;
 import org.p4.academicservice.model.entity.enums.CourseStatus;
 import org.p4.academicservice.model.entity.enums.EnrollmentStatus;
@@ -75,7 +76,8 @@ public class GradeServiceImpl implements GradeService {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new ResourceNotFoundException("Course", "id", courseId));
 
-        Enrollment enrollment = enrollmentRepository.findByStudentIdAndCourseId(studentId, courseId)
+        Enrollment enrollment = enrollmentRepository
+                .findByStudentIdAndCourseIdAndStatusNot(studentId, courseId, EnrollmentStatus.DROPPED)
                 .orElseThrow(() -> new StudentNotEnrolledInCourseException(studentId, course.getCourseCode()));
 
         if (enrollment.getGrade() == null) {
@@ -88,13 +90,10 @@ public class GradeServiceImpl implements GradeService {
     private void validateFacultyAssignment(UUID actorId, Enrollment enrollment, UserRole role){
         UUID facultyId = enrollment.getCourse().getFaculty().getId();
 
-        if(role == UserRole.FACULTY){
-            if(!actorId.equals(facultyId)){
-                throw new FacultyNotAssignedToCourseException(
-                        actorId,
-                        enrollment.getCourse().getCourseCode()
-                );
-            }
+        if (role != UserRole.FACULTY) return;
+        Faculty faculty = enrollment.getCourse().getFaculty();
+        if (faculty == null || !actorId.equals(faculty.getId())) {
+            throw new FacultyNotAssignedToCourseException(actorId, enrollment.getCourse().getCourseCode());
         }
     }
 

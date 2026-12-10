@@ -40,6 +40,7 @@ public class SeedConfiguration {
         admin.setRole(UserRole.ADMIN);
         admin.setStatus(UserStatus.ACTIVE);
         admin.setCreatedAt(Instant.now());
+        admin.initializeTokenVersion();
         userRepository.save(admin);
     }
 
@@ -59,6 +60,7 @@ public class SeedConfiguration {
         student1.setRole(UserRole.STUDENT);
         student1.setStatus(UserStatus.ACTIVE);
         student1.setCreatedAt(Instant.now());
+        student1.initializeTokenVersion();
         userRepository.save(student1);
 
         User student2 = new User();
@@ -70,6 +72,7 @@ public class SeedConfiguration {
         student2.setRole(UserRole.STUDENT);
         student2.setStatus(UserStatus.ACTIVE);
         student2.setCreatedAt(Instant.now());
+        student2.initializeTokenVersion();
         userRepository.save(student2);
 
         User student3 = new User();
@@ -81,6 +84,7 @@ public class SeedConfiguration {
         student3.setRole(UserRole.STUDENT);
         student3.setStatus(UserStatus.ACTIVE);
         student3.setCreatedAt(Instant.now());
+        student3.initializeTokenVersion();
         userRepository.save(student3);
     }
 
@@ -100,6 +104,7 @@ public class SeedConfiguration {
         faculty1.setRole(UserRole.FACULTY);
         faculty1.setStatus(UserStatus.ACTIVE);
         faculty1.setCreatedAt(Instant.now());
+        faculty1.initializeTokenVersion();
         userRepository.save(faculty1);
 
         User faculty2 = new User();
@@ -111,6 +116,7 @@ public class SeedConfiguration {
         faculty2.setRole(UserRole.FACULTY);
         faculty2.setStatus(UserStatus.ACTIVE);
         faculty2.setCreatedAt(Instant.now());
+        faculty2.initializeTokenVersion();
         userRepository.save(faculty2);
 
         User faculty3 = new User();
@@ -122,6 +128,7 @@ public class SeedConfiguration {
         faculty3.setRole(UserRole.FACULTY);
         faculty3.setStatus(UserStatus.ACTIVE);
         faculty3.setCreatedAt(Instant.now());
+        faculty3.initializeTokenVersion();
         userRepository.save(faculty3);
     }
 }

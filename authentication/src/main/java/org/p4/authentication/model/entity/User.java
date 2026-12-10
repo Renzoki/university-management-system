@@ -118,6 +118,10 @@ public class User {
         return tokenVersion;
     }
 
+    public void initializeTokenVersion(){
+        this.tokenVersion = 0L;
+    }
+
     public void incrementTokenVersion() {
         this.tokenVersion += 1;
     }

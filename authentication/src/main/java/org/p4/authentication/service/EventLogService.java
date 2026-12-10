@@ -17,7 +17,6 @@ public class EventLogService {
         this.repository = repository;
     }
 
-
     public EventLog logEvent(String userIdentifier, String userIp, Action action){
         LocalDateTime timeStamp = LocalDateTime.now();
         return repository.save(new EventLog(userIdentifier, userIp, action, timeStamp));

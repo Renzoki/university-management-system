@@ -3,19 +3,20 @@ package org.p4.authentication.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.p4.authentication.configuration.AuthenticatedUser;
+import org.p4.authentication.model.dto.ChangePasswordRequest;
+import org.p4.authentication.model.dto.LoginRequest;
+import org.p4.authentication.model.dto.LoginResponse;
 import org.p4.authentication.model.dto.SecurityQuestionsResponse;
 import org.p4.authentication.model.dto.VerificationQuestionsRequest;
 import org.p4.authentication.model.entity.Action;
 import org.p4.authentication.model.entity.EventLog;
 import org.p4.authentication.model.entity.SecurityQuestion;
+import org.p4.authentication.service.AuthService;
 import org.p4.authentication.service.EventLogService;
 import org.p4.authentication.service.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import org.p4.authentication.model.dto.LoginRequest;
-import org.p4.authentication.model.dto.LoginResponse;
-import org.p4.authentication.service.AuthService;
 
 @RestController
 @RequestMapping("/auth")
@@ -29,13 +30,30 @@ public class AuthController {
         this.logService = logService;
         this.userService = userService;
     }
-    
+
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> handleLogin(@Valid @RequestBody LoginRequest loginRequest, HttpServletRequest request){
-        EventLog log = logService.logEvent(loginRequest.email(), request.getRemoteAddr(), Action.LOGIN);
-        String accessToken = authService.authenticateUser(loginRequest);
+    public ResponseEntity<LoginResponse> handleLogin(
+            @Valid @RequestBody LoginRequest loginRequest,
+            HttpServletRequest request
+    ){
+        String ip = request.getRemoteAddr();
+        EventLog log = logService.logEvent(loginRequest.email(), ip, Action.LOGIN);
+        LoginResponse response = authService.authenticateUser(loginRequest, ip);
         logService.markAsSuccessful(log);
-        return ResponseEntity.ok(new LoginResponse(accessToken));
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<Void> changePassword(
+            @AuthenticationPrincipal AuthenticatedUser user,
+            @Valid @RequestBody ChangePasswordRequest changePasswordRequest,
+            HttpServletRequest request
+    ){
+        String ip = request.getRemoteAddr();
+        EventLog log = logService.logEvent(user.email(), ip, user.role(), Action.PASSWORD_CHANGE);
+        authService.changePassword(user.id(), changePasswordRequest, ip);
+        logService.markAsSuccessful(log);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/security-questions")

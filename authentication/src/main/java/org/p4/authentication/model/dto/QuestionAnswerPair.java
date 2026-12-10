@@ -10,10 +10,10 @@ public record QuestionAnswerPair(
         SecurityQuestion question,
 
         @NotBlank(message = BLANK_ANSWER)
-        @Size(min = 1, max = 30, message = ANSWER_LENGTH)
+        @Size(min = 4, max = 50, message = ANSWER_LENGTH)
         String answer
 ) {
     private final static String NULL_QUESTION = "Question cannot be null!";
     private final static String BLANK_ANSWER = "Answer cannot be blank!";
-    private final static String ANSWER_LENGTH = "Answer cannot exceed 30 characters!";
+    private final static String ANSWER_LENGTH = "Answer must be between 4 and 50 characters!";
 }

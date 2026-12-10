@@ -1,11 +1,12 @@
 package org.p4.authentication.model.entity;
 
 public enum SecurityQuestion {
-    FIRST_PET("What was the name of your first pet?"),
-    BIRTH_CITY("What city were you born in?"),
-    CHILDHOOD_NICKNAME("What was your childhood nickname?"),
-    FIRST_SCHOOL("What was the name of your first school?"),
-    FICTIONAL_CHARACTER("What is the name of your favorite fictional character?");
+    FIRST_CAR_PLATE("What was the license plate number of your first car?"),
+    CHILDHOOD_STREET("What was the name of the street you lived on in third grade?"),
+    CHILDHOOD_BEST_FRIEND("What is the full name of your childhood best friend?"),
+    PARENTS_MEETING_PLACE("In what town or city did your parents meet?"),
+    FIRST_EMPLOYER("What was the name of your first employer?"),
+    FIRST_ROOMMATE("What is the full name of your first roommate?");
 
     private final String question;
 

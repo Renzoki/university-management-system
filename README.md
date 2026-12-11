@@ -1,71 +1,74 @@
 # University Management System
 
-## Specifications & Structure
+A secure, multi-service University Management System built with Spring Boot microservices, a NestJS server-rendered frontend, and PostgreSQL. It supports role-based access control (Administrator, Faculty, and Student) for managing courses, student enrollments, and grades, alongside hardened authentication, input validation, and security audit logging.
 
-### Technologies
+---
 
-| Component  | Technology                  |
-| ---------- | --------------------------- |
-| Backend    | Java, Spring Boot           |
-| Security   | JWT, Spring Security        |
-| ORM        | Spring Data JPA / Hibernate |
-| Database   | PostgreSQL 17               |
-| Frontend   | HTML, CSS, JavaScript       |
-| Web Server | `npx serve`                 |
-| Containers | Docker / Docker Compose     |
-| Build Tool | Maven                       |
-| API        | REST                        |
+## Tech Stack
 
-### Prerequisites
+| Component | Technology |
+| :--- | :--- |
+| **Backend Services** | Java 25, Spring Boot (`authentication`, `academic-service`) |
+| **Frontend** | NestJS (TypeScript), Handlebars (`.hbs`), Express Session |
+| **Database** | PostgreSQL 17 (`auth_db`, `acad_db`) |
+| **ORM** | Spring Data JPA / Hibernate |
+| **Security** | Spring Security, JWT, BCrypt, CSRF Protection, RBAC, Account Lockout, Password History |
+| **Audit Logging** | PostgreSQL `EventLog` & `university-frontend/logs/security.log` (`/admin/logs`) |
+| **Build Tools** | Maven (`mvnw.cmd`), npm |
+| **API** | REST |
 
-You must have the following installed on your device:
+---
+
+## Prerequisites
+
+Make sure the following are installed on your machine before running the system:
+
+- **Java JDK 25**
+- **Maven** *(or use the included Maven Wrapper `.\mvnw.cmd`)*
+- **Node.js (v20+ / v22)** and **npm**
+- **Docker Desktop** *(installed and running, used for the PostgreSQL database containers)*
+
+---
+
+## Ports & Project Structure
+
+### Service Ports
+
 ```text
-Java JDK 
-Maven 
-Node.js 
-npm 
-Docker Desktop (installed and running)
-```
-
-### Ports
-
-```text
+NestJS Frontend            : 3000
 Authentication Service     : 8080
 Academic Service           : 8081
-Authentication PostgreSQL  : 5432
-Academic PostgreSQL        : 5433
-HTML Frontend              : 5173
+Authentication PostgreSQL  : 5432 (auth_db)
+Academic PostgreSQL        : 5433 (acad_db)
 ```
 
-### Project Structure
+### Folder Structure
 
 ```text
 university-management-system/
+├── README.md
 ├── authentication/
 │   ├── src/
 │   ├── pom.xml
 │   └── docker-compose.yml
-│
 ├── academic-service/
 │   ├── src/
 │   ├── pom.xml
 │   └── docker-compose.yml
-│
-└── html-frontend/
-    ├── index.html
-    ├── login.html
-    ├── css/
-    ├── js/
-    └── ...
+└── university-frontend/
+    ├── src/
+    ├── views/
+    ├── logs/
+    └── package.json
 ```
 
 ---
 
 ## Running the System
 
-Open the **project root**, then open **3 PowerShell terminals**.
+Open the **project root** (`university-management-system`), then open **3 PowerShell terminals**.
 
-### Terminal 1 — Authentication
+### Terminal 1 - Authentication Service
 
 ```powershell
 cd authentication
@@ -73,9 +76,9 @@ docker compose up -d
 .\mvnw.cmd spring-boot:run
 ```
 
-Runs on `http://localhost:8080`.
+Runs on `http://localhost:8080` (with PostgreSQL on port `5432`).
 
-### Terminal 2 — Academic Service
+### Terminal 2 - Academic Service
 
 ```powershell
 cd academic-service
@@ -83,28 +86,23 @@ docker compose up -d
 .\mvnw.cmd spring-boot:run
 ```
 
-Runs on `http://localhost:8081`.
+Runs on `http://localhost:8081` (with PostgreSQL on port `5433`).
 
-### Terminal 3 — HTML Frontend
+### Terminal 3 - NestJS Frontend
 
 ```powershell
-cd html-frontend
-Start-Process "http://localhost:5173/login.html"; npx serve -l 5173
+cd university-frontend
+npm install
+npm run start:dev
 ```
 
-Runs on `http://localhost:5173`.
+Runs on `http://localhost:3000`.
 
-### First-Time Setup
-
-When the Login page opens, **click the `Seed Academic Data` button first** before attempting to log in.
-
-Wait for the seed to finish, then log in using the seeded accounts.
-
-The seed creates the required development users, courses, students, faculty, and enrollments.
+Open **`http://localhost:3000/login`** in your browser to access the application.
 
 ---
 
-## Section 3 — Other Information
+## Useful Commands
 
 ### Check PostgreSQL Containers
 
@@ -112,29 +110,25 @@ The seed creates the required development users, courses, students, faculty, and
 docker ps
 ```
 
-You should see:
+You should see both database containers running:
+
+- `postgres-db` (`5432` -> Authentication Database)
+- `academic-postgres` (`5433` -> Academic Database)
+
+### View Security Audit Logs
+
+Log in with an **Administrator** account and navigate to:
 
 ```text
-postgres-db
-academic-postgres
+http://localhost:3000/admin/logs
 ```
 
-with:
-
-```text
-5432 → Authentication Database
-5433 → Academic Database
-```
+This displays recorded security events from `university-frontend/logs/security.log` (authentication attempts, access control failures, and input validation failures).
 
 ### Stop the System
 
-Stop the Spring Boot applications and frontend with:
-
-```text
-Ctrl + C
-```
-
-Then stop PostgreSQL:
+1. Press `Ctrl + C` in all 3 terminals to stop the Spring Boot services and NestJS frontend.
+2. Stop the PostgreSQL containers:
 
 ```powershell
 docker stop academic-postgres postgres-db
@@ -147,13 +141,8 @@ From the project root:
 ```powershell
 cd authentication
 docker compose up -d
-```
-
-Then:
-
-```powershell
 cd ..\academic-service
 docker compose up -d
 ```
 
-Afterward, start both Spring Boot services and the frontend again.
+Then start both Spring Boot services and the NestJS frontend again.

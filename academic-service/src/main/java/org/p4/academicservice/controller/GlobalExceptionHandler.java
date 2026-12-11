@@ -1,28 +1,57 @@
+
 package org.p4.academicservice.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
+import org.p4.academicservice.configuration.security.AuthenticatedUser;
 import org.p4.academicservice.exception.*;
 import org.p4.academicservice.model.dto.response.ErrorDTO;
+import org.p4.academicservice.model.entity.enums.Action;
+import org.p4.academicservice.service.impl.EventLogService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import tools.jackson.databind.exc.InvalidFormatException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    /**
-     * Handles exceptions caused by resource conflicts.
-     *
-     * @param ex the exception that was thrown
-     * @return a {@code ResponseEntity} containing the error details
-     */
+    private final EventLogService eventLogService;
+
+    public GlobalExceptionHandler(EventLogService eventLogService) {
+        this.eventLogService = eventLogService;
+    }
+
+    private void logValidationFailure(HttpServletRequest request) {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        AuthenticatedUser user = null;
+
+        if (authentication != null
+                && authentication.getPrincipal() instanceof AuthenticatedUser authenticatedUser) {
+            user = authenticatedUser;
+        }
+
+        eventLogService.logEvent(
+                user != null ? user.id() : null,
+                request.getRemoteAddr() != null ? request.getRemoteAddr() : "unknown",
+                user != null ? user.role() : null,
+                Action.VALIDATION_FAILURE,
+                null,
+                null
+        );
+    }
+
     @ExceptionHandler({
             CourseAlreadyExistsException.class,
             StudentEmailAlreadyExistsException.class,
@@ -33,12 +62,6 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.CONFLICT, ex);
     }
 
-    /**
-     * Handles exceptions caused by missing resources.
-     *
-     * @param ex the exception that was thrown
-     * @return a {@code ResponseEntity} containing the error details
-     */
     @ExceptionHandler({
             ResourceNotFoundException.class
     })
@@ -46,12 +69,6 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.NOT_FOUND, ex);
     }
 
-    /**
-     * Handles exceptions caused by unauthorized or forbidden operations.
-     *
-     * @param ex the exception that was thrown
-     * @return a {@code ResponseEntity} containing the error details
-     */
     @ExceptionHandler({
             FacultyNotAssignedToCourseException.class,
             StudentNotAuthorizedToEnrollException.class
@@ -60,12 +77,6 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.FORBIDDEN, ex);
     }
 
-    /**
-     * Handles exceptions caused by invalid resource states or business rule violations.
-     *
-     * @param ex the exception that was thrown
-     * @return a {@code ResponseEntity} containing the error details
-     */
     @ExceptionHandler({
             CourseDeletionNotAllowedException.class,
             CourseHasNoFacultyAssignedException.class,
@@ -82,14 +93,13 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.CONFLICT, ex);
     }
 
-    /**
-     * Handles validation constraint violations on request parameters.
-     *
-     * @param ex the exception that was thrown
-     * @return a {@code ResponseEntity} containing the validation error details
-     */
     @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<ErrorDTO> handleViolatedConstraints(ConstraintViolationException ex){
+    public ResponseEntity<ErrorDTO> handleViolatedConstraints(
+            ConstraintViolationException ex,
+            HttpServletRequest request) {
+
+        logValidationFailure(request);
+
         String message = ex.getConstraintViolations()
                 .stream()
                 .map(ConstraintViolation::getMessage)
@@ -99,14 +109,13 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(new ErrorDTO(message), HttpStatus.BAD_REQUEST);
     }
 
-    /**
-     * Handles requests containing path variables of an invalid type.
-     *
-     * @param ex the exception that was thrown
-     * @return a {@code ResponseEntity} containing the validation error details
-     */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ErrorDTO> handleInvalidPathVariable(MethodArgumentTypeMismatchException ex){
+    public ResponseEntity<ErrorDTO> handleInvalidPathVariable(
+            MethodArgumentTypeMismatchException ex,
+            HttpServletRequest request) {
+
+        logValidationFailure(request);
+
         String expectedType = ex.getRequiredType() != null
                 ? ex.getRequiredType().getSimpleName()
                 : "valid type";
@@ -120,15 +129,12 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(new ErrorDTO(message), HttpStatus.BAD_REQUEST);
     }
 
-    /**
-     * Handles validation failures for request bodies.
-     *
-     * @param ex the exception that was thrown
-     * @return a {@code ResponseEntity} containing the validation error details
-     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorDTO> handleMethodArgumentNotValid(
-            MethodArgumentNotValidException ex) {
+            MethodArgumentNotValidException ex,
+            HttpServletRequest request) {
+
+        logValidationFailure(request);
 
         String message = ex.getBindingResult()
                 .getFieldErrors()
@@ -141,15 +147,12 @@ public class GlobalExceptionHandler {
                 .body(new ErrorDTO(message));
     }
 
-    /**
-     * Handles requests containing invalid request body values or formats.
-     *
-     * @param ex the exception that was thrown
-     * @return a {@code ResponseEntity} containing the validation error details
-     */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorDTO> handleInvalidEnum(
-            HttpMessageNotReadableException ex) {
+            HttpMessageNotReadableException ex,
+            HttpServletRequest request) {
+
+        logValidationFailure(request);
 
         String message = "Invalid request format.";
 
@@ -167,13 +170,17 @@ public class GlobalExceptionHandler {
                 .body(new ErrorDTO(message));
     }
 
-    /**
-     * Creates a standardized error response.
-     *
-     * @param status the HTTP status of the response
-     * @param ex the exception containing the error message
-     * @return a {@code ResponseEntity} containing the error details
-     */
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ErrorDTO> handleMissingParameter(
+            MissingServletRequestParameterException ex,
+            HttpServletRequest request) {
+
+        logValidationFailure(request);
+
+        return ResponseEntity.badRequest()
+                .body(new ErrorDTO("Missing required parameter."));
+    }
+
     private ResponseEntity<ErrorDTO> error(HttpStatus status, RuntimeException ex) {
         return ResponseEntity.status(status)
                 .body(new ErrorDTO(ex.getMessage()));

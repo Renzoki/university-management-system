@@ -13,7 +13,7 @@ import java.util.UUID;
 @Table(name = "event_logs")
 public class EventLog extends BaseEntity {
 
-    @Column(name = "actor_identifier", nullable = false, updatable = false)
+    @Column(name = "actor_identifier", updatable = false)
     private UUID actorId;
 
     @Column(name = "actor_ip", nullable = false, updatable = false)

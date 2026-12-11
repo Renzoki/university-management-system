@@ -5,6 +5,7 @@ import org.p4.academicservice.exception.StudentEmailAlreadyExistsException;
 import org.p4.academicservice.model.dto.request.NewStudentRequest;
 import org.p4.academicservice.model.dto.request.UpdateStudentRequest;
 import org.p4.academicservice.model.entity.Student;
+import org.springframework.transaction.annotation.Transactional;
 import org.p4.academicservice.repository.StudentRepository;
 import org.p4.academicservice.service.StudentService;
 import org.springframework.stereotype.Service;
@@ -73,9 +74,11 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
+    @Transactional
     public void deleteStudent(UUID id) {
         Student student = studentRepository.findById(id)
-                        .orElseThrow(() -> new ResourceNotFoundException("Student", "id", id));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Student", "id", id));
 
         studentRepository.delete(student);
     }

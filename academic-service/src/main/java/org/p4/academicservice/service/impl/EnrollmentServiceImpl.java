@@ -71,6 +71,13 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             throw new CourseNotOfferedException(courseId);
         }
 
+        if (student.getStatus() == StudentStatus.ON_LEAVE ||
+                student.getStatus() == StudentStatus.SUSPENDED) {
+            throw new StudentNotEligibleForEnrollmentException(
+                    studentId, student.getStatus()
+            );
+        }
+
         if (course.getFaculty() == null) {
             throw new CourseHasNoFacultyAssignedException(courseId);
         }
@@ -85,7 +92,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
         Enrollment enrollment = new Enrollment(student, course);
 
-        if(student.getStatus() != StudentStatus.ENROLLED){
+        if (student.getStatus() == StudentStatus.NOT_ENROLLED) {
             student.setStatus(StudentStatus.ENROLLED);
         }
 

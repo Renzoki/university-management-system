@@ -1,4 +1,3 @@
-
 import { Injectable } from '@nestjs/common';
 import { appendFileSync, mkdirSync, readFileSync } from 'fs';
 import { dirname, join } from 'path';
@@ -28,9 +27,6 @@ export class LogsService {
       path: req.originalUrl.split('?')[0],
       detail,
     };
-
-    console.log('WRITING SECURITY LOG:', rec);
-    console.log('LOG FILE:', this.file);
 
     try {
       appendFileSync(this.file, JSON.stringify(rec) + '\n');

@@ -30,8 +30,6 @@ export class AccessGuard implements CanActivate {
     const roles = this.reflector.getAllAndOverride<string[]>(ROLES, targets);
     const s = req.session;
 
-    console.log('ACCESS GUARD CHECK:', req.method, req.originalUrl);
-
     if (!s?.token || !s.user) {
       this.logs.write(
           'ACCESS_CONTROL',

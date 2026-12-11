@@ -10,7 +10,7 @@
 <ul>
   <li><a href="/courses">Browse and search courses</a></li>
   {{#if isStudent}}<li><a href="/enrollments">My enrollments and grades</a></li>{{/if}}
-  {{#if isFaculty}}<li>Open a course to see its students and set grades.</li>{{/if}}
+  {{#if isFaculty}}<li><a href="/courses">Grade students in your courses</a></li>{{/if}}
   {{#if isAdmin}}<li><a href="/students">Manage student enrollments</a></li><li><a href="/courses/new">Create a course</a></li><li><a href="/admin/logs">Security logs</a></li>{{/if}}
   <li><a href="/account/security-questions">Set up security questions</a></li>
 </ul>

@@ -56,7 +56,7 @@ public class SeedConfiguration {
         student1.setFirstName("Juan");
         student1.setLastName("Dela Cruz");
         student1.setEmail("juan.delacruz@dlsu.edu.ph");
-        student1.setPasswordHash(passwordEncoder.encode("password123"));
+        student1.setPasswordHash(passwordEncoder.encode("V7#mQ9!rT2@xL8$p"));
         student1.setRole(UserRole.STUDENT);
         student1.setStatus(UserStatus.ACTIVE);
         student1.setCreatedAt(Instant.now());
@@ -68,7 +68,7 @@ public class SeedConfiguration {
         student2.setFirstName("Ana");
         student2.setLastName("Reyes");
         student2.setEmail("ana.reyes@dlsu.edu.ph");
-        student2.setPasswordHash(passwordEncoder.encode("password123"));
+        student2.setPasswordHash(passwordEncoder.encode("V7#mQ9!rT2@xL8$p"));
         student2.setRole(UserRole.STUDENT);
         student2.setStatus(UserStatus.ACTIVE);
         student2.setCreatedAt(Instant.now());
@@ -80,7 +80,7 @@ public class SeedConfiguration {
         student3.setFirstName("Miguel");
         student3.setLastName("Garcia");
         student3.setEmail("miguel.garcia@dlsu.edu.ph");
-        student3.setPasswordHash(passwordEncoder.encode("password123"));
+        student3.setPasswordHash(passwordEncoder.encode("V7#mQ9!rT2@xL8$p"));
         student3.setRole(UserRole.STUDENT);
         student3.setStatus(UserStatus.ACTIVE);
         student3.setCreatedAt(Instant.now());
@@ -100,7 +100,7 @@ public class SeedConfiguration {
         faculty1.setFirstName("John");
         faculty1.setLastName("Smith");
         faculty1.setEmail("john.smith@dlsu.edu.ph");
-        faculty1.setPasswordHash(passwordEncoder.encode("password123"));
+        faculty1.setPasswordHash(passwordEncoder.encode("V7#mQ9!rT2@xL8$p"));
         faculty1.setRole(UserRole.FACULTY);
         faculty1.setStatus(UserStatus.ACTIVE);
         faculty1.setCreatedAt(Instant.now());
@@ -112,7 +112,7 @@ public class SeedConfiguration {
         faculty2.setFirstName("Maria");
         faculty2.setLastName("Santos");
         faculty2.setEmail("maria.santos@dlsu.edu.ph");
-        faculty2.setPasswordHash(passwordEncoder.encode("password123"));
+        faculty2.setPasswordHash(passwordEncoder.encode("V7#mQ9!rT2@xL8$p"));
         faculty2.setRole(UserRole.FACULTY);
         faculty2.setStatus(UserStatus.ACTIVE);
         faculty2.setCreatedAt(Instant.now());
@@ -124,7 +124,7 @@ public class SeedConfiguration {
         faculty3.setFirstName("James");
         faculty3.setLastName("Tan");
         faculty3.setEmail("james.tan@dlsu.edu.ph");
-        faculty3.setPasswordHash(passwordEncoder.encode("password123"));
+        faculty3.setPasswordHash(passwordEncoder.encode("V7#mQ9!rT2@xL8$p"));
         faculty3.setRole(UserRole.FACULTY);
         faculty3.setStatus(UserStatus.ACTIVE);
         faculty3.setCreatedAt(Instant.now());

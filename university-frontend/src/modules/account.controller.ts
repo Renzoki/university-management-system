@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Post, Query, Render, Req, Res } from '@nestjs/common';
+import { randomBytes } from 'crypto';
 import type { Request, Response } from 'express';
 import { ApiError, ApiService } from '../common/api.service';
 import { Authenticated, Public } from '../common/decorators';
@@ -44,18 +45,25 @@ export class AccountController {
     if (!['STUDENT', 'FACULTY', 'ADMIN'].includes(p.role)) throw new Error('Unknown role in token');
 
     await new Promise<void>((ok, no) => req.session.regenerate((e) => (e ? no(e) : ok()))); // anti session fixation
+    req.session.csrf = randomBytes(32).toString('hex');
     req.session.token = r.accessToken;
     req.session.user = { id: p.sub, email: p.email, role: p.role };
     req.session.lastLogin = {
       at: fmt(r.lastLoginAt), ip: r.lastLoginIp, failedAt: fmt(r.lastFailedLoginAt), failedIp: r.lastFailedLoginIp,
     };
     this.logs.write('AUTHENTICATION', 'SUCCESS', req);
+
+    await new Promise<void>((ok, no) => req.session.save((e) => (e ? no(e) : ok())));
     res.redirect('/');
   }
 
   @Public() @Post('logout')
   logout(@Req() req: Request, @Res() res: Response) {
     this.logs.write('LOGOUT', 'SUCCESS', req);
+    if (!req.session) {
+      res.clearCookie('connect.sid');
+      return res.redirect('/login?notice=loggedout');
+    }
     req.session.destroy(() => {
       res.clearCookie('connect.sid');
       res.redirect('/login?notice=loggedout');
@@ -78,7 +86,7 @@ export class AccountController {
 
       roleLabel:
           role === 'ADMIN' ? 'Administrator' :
-              role === 'FACULTY' ? 'Faculty' :
+              role === 'FACULTY' ? 'Professor' :
                   role === 'STUDENT' ? 'Student' : 'Unknown',
 
       isStudent: role === 'STUDENT',
@@ -87,19 +95,39 @@ export class AccountController {
     };
   }
 
-  // ---- change password (re-authentication: current password is required) ----
+  // ---- change password (re-authentication + security questions if configured) ----
   @Authenticated() @Get('account/password')
   @Render('password')
-  passwordPage() {
-    return { title: 'Change password' };
+  async passwordPage(@Req() req: Request) {
+    const r = await this.api.call('auth', 'GET', '/auth/user-security-questions', req.session.token);
+    const list: string[] = Array.isArray(r?.securityQuestions) ? r.securityQuestions : [];
+    const securityQuestions = list.map((key, i) => ({
+      i,
+      n: i + 1,
+      key,
+      label: QUESTION_LABELS[key] ?? key,
+    }));
+
+    return {
+      title: 'Change password',
+      securityQuestions,
+      hasSecurityQuestions: securityQuestions.length > 0,
+    };
   }
 
   @Authenticated() @Post('account/password')
   async changePassword(@Body() dto: ChangePasswordDto, @Req() req: Request, @Res() res: Response) {
     if (dto.newPassword !== dto.confirmPassword) throw new ValidationFailure('New passwords do not match.');
+
+    const securityAnswers = (dto.securityAnswers ?? []).map((a) => ({
+      question: a.question,
+      answer: a.answer,
+    }));
+
     await this.api.call('auth', 'POST', '/auth/change-password', req.session.token, {
       currentPassword: dto.currentPassword,
       newPassword: dto.newPassword,
+      securityAnswers,
     });
     // The auth service bumps the token version, so every existing token (incl. ours) is now invalid.
     this.logs.write('PASSWORD_CHANGE', 'SUCCESS', req);

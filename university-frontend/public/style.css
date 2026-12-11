@@ -15,3 +15,14 @@ td button,td input,td select{margin:0;width:auto}td form{display:inline;margin:0
 .bar{display:flex;gap:.6rem;align-items:center;margin-bottom:1rem}.bar input{max-width:320px}.bar button{margin:0}
 .muted{color:#667}small.hint{color:#667;display:block}
 
+/* Error Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:1000}
+.modal-box{background:#fff;border-radius:8px;width:100%;max-width:440px;box-shadow:0 12px 32px rgba(0,0,0,.22);overflow:hidden;border-top:4px solid #c62828}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.1rem;border-bottom:1px solid #e3e5e8}
+.modal-header h2{margin:0;font-size:1.1rem;color:#8a1c1c}
+.modal-close{background:none;border:0;color:#667;font-size:1.4rem;line-height:1;padding:0 .25rem;margin:0;cursor:pointer}
+.modal-close:hover{color:#1c1e21}
+.modal-body{padding:1rem 1.1rem}
+.modal-body p{margin:0}
+.modal-footer{display:flex;justify-content:flex-end;padding:.75rem 1.1rem;background:#f8f9fa;border-top:1px solid #e3e5e8}
+.modal-footer button{margin:0}

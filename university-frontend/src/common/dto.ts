@@ -10,13 +10,13 @@ export class ValidationFailure extends BadRequestException {}
 // Mirrors the authentication service's PasswordPolicy
 export const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9])[\x21-\x7E]{8,64}$/;
 export const PASSWORD_MESSAGE =
-  'Password must be 8-64 characters and include an uppercase letter, a lowercase letter, a number, and a special character (no spaces).';
+    'Password must be 8-64 characters and include an uppercase letter, a lowercase letter, a number, and a special character (no spaces).';
 
 export const QUESTION_LABELS: Record<string, string> = {
   FIRST_CAR_PLATE: 'What was the license plate number of your first car?',
   CHILDHOOD_STREET: 'What was the name of the street you lived on in third grade?',
   CHILDHOOD_BEST_FRIEND: 'What is the full name of your childhood best friend?',
-  PARENTS_MEETING_PLACE: 'In what town or city did your parents meet?',
+  PARENTS_MEETING_PLACE: 'What is the full name of your first grade english teacher?',
   FIRST_EMPLOYER: 'What was the name of your first employer?',
   FIRST_ROOMMATE: 'What is the full name of your first roommate?',
 };
@@ -32,6 +32,15 @@ export class LoginDto {
   password: string;
 }
 
+export class VerifyQAPair {
+  @IsIn(Object.keys(QUESTION_LABELS), { message: 'Invalid security question.' })
+  question: string;
+
+  @IsString() @IsNotEmpty({ message: 'Please answer all of your security questions.' })
+  @MaxLength(50, { message: 'Security question answer cannot exceed 50 characters.' })
+  answer: string;
+}
+
 export class ChangePasswordDto {
   @IsString() @IsNotEmpty({ message: 'Current password is required.' })
   @MaxLength(64, { message: 'Current password cannot exceed 64 characters.' })
@@ -41,6 +50,17 @@ export class ChangePasswordDto {
   newPassword: string;
 
   @IsString() confirmPassword: string;
+
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (Array.isArray(value)) return value;
+    if (value && typeof value === 'object') return Object.values(value);
+    return undefined;
+  })
+  @ArrayMaxSize(5, { message: 'Too many security question answers.' })
+  @ValidateNested({ each: true })
+  @Type(() => VerifyQAPair)
+  securityAnswers?: VerifyQAPair[];
 }
 
 export class QAPair {
@@ -54,7 +74,7 @@ export class QAPair {
 export class SecurityAnswersDto {
   // Rows left completely blank are ignored; everything else is validated as-is.
   @Transform(({ value }) =>
-    Object.values(value ?? {}).filter((p: any) => p && (p.question || p.answer)),
+      Object.values(value ?? {}).filter((p: any) => p && (p.question || p.answer)),
   )
   @ArrayMinSize(3, { message: 'Answer between 3 and 5 security questions.' })
   @ArrayMaxSize(5, { message: 'Answer between 3 and 5 security questions.' })

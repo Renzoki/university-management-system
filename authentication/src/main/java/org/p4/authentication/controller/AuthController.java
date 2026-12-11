@@ -72,6 +72,19 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/user-security-questions")
+    public ResponseEntity<SecurityQuestionsResponse> getUserSecurityQuestions(
+            @AuthenticationPrincipal AuthenticatedUser user,
+            HttpServletRequest request
+    ){
+        EventLog log = logService.logEvent(user.email(), request.getRemoteAddr(), user.role(), Action.GET_QUESTIONS);
+        SecurityQuestion[] questions = userService.getUserSecurityQuestions(user.id())
+                .toArray(SecurityQuestion[]::new);
+        SecurityQuestionsResponse response = new SecurityQuestionsResponse(questions);
+        logService.markAsSuccessful(log);
+        return ResponseEntity.ok(response);
+    }
+
     @PostMapping("/security-answers")
     public ResponseEntity<Void> addSecurityQuestionAnswers(
             @AuthenticationPrincipal AuthenticatedUser user,

@@ -4,6 +4,7 @@ import org.p4.authentication.exception.InvalidRequestException;
 import org.p4.authentication.exception.UserNotFoundException;
 import org.p4.authentication.model.dto.QuestionAnswerPair;
 import org.p4.authentication.model.dto.VerificationQuestionsRequest;
+import org.p4.authentication.model.entity.SecurityQuestion;
 import org.p4.authentication.model.entity.SecurityQuestionAnswer;
 import org.p4.authentication.model.entity.User;
 import org.p4.authentication.repository.UserRepository;
@@ -22,6 +23,17 @@ public class UserService {
     public UserService(UserRepository userRepository, BCryptPasswordEncoder encoder){
         this.userRepository = userRepository;
         this.encoder = encoder;
+    }
+
+    @Transactional(readOnly = true)
+    public List<SecurityQuestion> getUserSecurityQuestions(UUID userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
+
+        return user.getVerificationQuestions()
+                .stream()
+                .map(SecurityQuestionAnswer::getQuestion)
+                .toList();
     }
 
     @Transactional

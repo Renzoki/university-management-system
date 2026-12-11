@@ -47,8 +47,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        System.out.println("Token is valid: " + token);
-
         UUID id = jwtService.extractUserId(token);
         UserRole role = jwtService.extractRole(token);
         String email = jwtService.extractUserEmail(token);

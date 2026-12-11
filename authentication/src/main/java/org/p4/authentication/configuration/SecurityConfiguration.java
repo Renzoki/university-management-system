@@ -38,6 +38,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/auth/security-questions").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/auth/user-security-questions").authenticated()
                         .requestMatchers(HttpMethod.POST, "/auth/security-answers").authenticated()
                         .requestMatchers(HttpMethod.POST, "/auth/change-password").authenticated()
                         .requestMatchers(HttpMethod.GET, "/auth/validate").authenticated()

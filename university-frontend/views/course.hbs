@@ -24,5 +24,6 @@
   <form method="post" action="/courses/{{course.id}}/delete" style="display:inline"><input type="hidden" name="_csrf" value="{{csrf}}"><button type="submit" class="danger">Delete</button></form>
 </div>
 {{/if}}
-{{#unless isStudent}}<p><a class="btn" href="/courses/{{course.id}}/enrollments">View enrolled students</a></p>{{/unless}}
+{{#if isFaculty}}<p><a class="btn" href="/courses/{{course.id}}/enrollments">Grade students</a></p>{{/if}}
+{{#if isAdmin}}<p><a class="btn" href="/courses/{{course.id}}/enrollments">View enrolled students</a></p>{{/if}}
 <p><a href="/courses">← Back to courses</a></p>

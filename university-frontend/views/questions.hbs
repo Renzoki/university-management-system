@@ -1,15 +1,10 @@
 <h1>Security questions</h1>
-{{#if error}}
-  <div class="notice error" role="alert">
-    {{error}}
-  </div>
-{{/if}}
 <p>Choose 3 to 5 questions and give answers that are hard to guess (4–50 characters).</p>
-<form method="post" action="/account/security-questions" class="card" autocomplete="off">
+<form method="post" action="/account/security-questions" class="card" autocomplete="off" novalidate>
   <input type="hidden" name="_csrf" value="{{csrf}}">
   {{#each slots}}
   <label for="q{{i}}">Question {{n}}{{#if required}} (required){{else}} (optional){{/if}}</label>
-  <select id="q{{i}}" name="answers[{{i}}][question]" {{#if required}}required{{/if}}>
+  <select id="q{{i}}" name="answers[{{i}}][question]">
     <option value="">Choose…</option>
     {{#each @root.questions}}<option value="{{key}}">{{label}}</option>{{/each}}
   </select>

@@ -18,15 +18,57 @@
     <a href="/account/password">Change password</a>
   </nav>
   <form method="post" action="/logout">
-<input type="hidden" name="_csrf" value="{{csrf}}">
+    <input type="hidden" name="_csrf" value="{{csrf}}">
     <span>{{user.email}} ({{roleLabel}})</span>
     <button type="submit" class="secondary">Log out</button>
   </form>
 </header>
 {{/if}}
 <main>
-{{#if flash}}<div class="flash {{flash.type}}">{{flash.message}}</div>{{/if}}
+{{#if flash}}
+  {{#if (eq flash.type "success")}}
+  <div class="flash success">{{flash.message}}</div>
+  {{/if}}
+{{/if}}
 {{{body}}}
 </main>
+
+{{#if error}}
+<div class="modal-backdrop" id="errorModal" role="dialog" aria-modal="true" aria-labelledby="errorModalTitle">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="errorModalTitle">Error</h2>
+      <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p>{{error}}</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="danger" data-close-modal>OK</button>
+    </div>
+  </div>
+</div>
+{{else}}
+  {{#if flash}}
+    {{#if (eq flash.type "error")}}
+    <div class="modal-backdrop" id="errorModal" role="dialog" aria-modal="true" aria-labelledby="errorModalTitle">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2 id="errorModalTitle">Error</h2>
+          <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>{{flash.message}}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="danger" data-close-modal>OK</button>
+        </div>
+      </div>
+    </div>
+    {{/if}}
+  {{/if}}
+{{/if}}
+
+<script src="/modal.js"></script>
 </body>
 </html>

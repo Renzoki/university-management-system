@@ -1,4 +1,3 @@
-
 import {
   ArgumentsHost,
   Catch,
@@ -16,6 +15,7 @@ import {
 import { LogsService } from './logs.service';
 
 const GENERIC = 'Something went wrong. Please try again later.';
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 @Catch()
 @Injectable()
@@ -29,9 +29,10 @@ export class AppExceptionFilter implements ExceptionFilter {
 
     if (res.headersSent) return;
 
+    const cleanPath = req.originalUrl.split('?')[0];
     let status = 500;
     let message = GENERIC;
-    let flashable = false;
+    let modalOnOriginPage = false;
 
     if (ex instanceof ApiError) {
       status = ex.status;
@@ -40,15 +41,12 @@ export class AppExceptionFilter implements ExceptionFilter {
         message = ex.message;
       }
 
-      flashable =
-          status < 500 &&
-          status !== 401 &&
-          status !== 403 &&
-          status !== 404;
+      // Show backend 4xx rejections (including 403/404 business-rule errors) in the modal on POST.
+      modalOnOriginPage = status < 500 && status !== 401;
     } else if (ex instanceof ValidationFailure) {
       status = 400;
       message = ex.message;
-      flashable = false;
+      modalOnOriginPage = true;
     } else if (ex instanceof HttpException) {
       status = ex.getStatus();
 
@@ -59,8 +57,20 @@ export class AppExceptionFilter implements ExceptionFilter {
       console.error(ex);
     }
 
-    // AccessGuard handles 401 and 403 logging directly.
-    if (status !== 401 && status !== 403) {
+    // AccessGuard logs its own 401/403 HttpExceptions; always log backend ApiErrors and all other failures.
+    if (ex instanceof ApiError) {
+      if (status === 403) {
+        this.logs.write('ACCESS_CONTROL', 'FAILURE', req, message);
+      } else if (cleanPath.startsWith('/grades/') && status < 500) {
+        this.logs.write('GRADE', 'FAILURE', req, message);
+      } else if (status === 400) {
+        this.logs.write('VALIDATION', 'FAILURE', req, message);
+      } else if (status >= 500) {
+        this.logs.write('SERVER_ERROR', 'FAILURE', req, String(status));
+      } else {
+        this.logs.write('REQUEST', 'FAILURE', req, message || String(status));
+      }
+    } else if (status !== 401 && status !== 403) {
       if (status === 400 || ex instanceof ValidationFailure) {
         this.logs.write('VALIDATION', 'FAILURE', req, message);
       } else if (status >= 500) {
@@ -85,11 +95,21 @@ export class AppExceptionFilter implements ExceptionFilter {
       return res.redirect('/login');
     }
 
+    // Login form validation failure -> stay on /login with generic error modal.
+    if (
+        ex instanceof ValidationFailure &&
+        req.method === 'POST' &&
+        cleanPath === '/login'
+    ) {
+      req.session.flash = { type: 'error', message: 'Invalid email and/or password.' };
+      return res.redirect('/login');
+    }
+
     // Security questions: never repopulate submitted answers.
     if (
         ex instanceof ValidationFailure &&
         req.method === 'POST' &&
-        req.path === '/account/security-questions'
+        cleanPath === '/account/security-questions'
     ) {
       return res.status(400).render('questions', {
         title: 'Security questions',
@@ -110,7 +130,7 @@ export class AppExceptionFilter implements ExceptionFilter {
     if (
         ex instanceof ValidationFailure &&
         req.method === 'POST' &&
-        req.path === '/courses'
+        cleanPath === '/courses'
     ) {
       const body = req.body ?? {};
 
@@ -127,7 +147,7 @@ export class AppExceptionFilter implements ExceptionFilter {
 
     // Course editing validation.
     if (ex instanceof ValidationFailure && req.method === 'POST') {
-      const editMatch = req.path.match(/^\/courses\/([^/]+)\/edit$/);
+      const editMatch = cleanPath.match(/^\/courses\/([^/]+)\/edit$/);
 
       if (editMatch) {
         const body = req.body ?? {};
@@ -151,9 +171,10 @@ export class AppExceptionFilter implements ExceptionFilter {
       }
     }
 
-    if (flashable && req.method === 'POST') {
+    // Any other POST validation or API error: stay on the originating page and show the error modal.
+    if (modalOnOriginPage && req.method === 'POST') {
       req.session.flash = { type: 'error', message };
-      return res.redirect(this.back(req));
+      return res.redirect(this.resolveReturnUrl(req, cleanPath));
     }
 
     if (status === 403) {
@@ -172,16 +193,35 @@ export class AppExceptionFilter implements ExceptionFilter {
   }
 
   /**
-   * Same-origin referer path only (no open redirects).
+   * Resolves the safest same-origin return URL so POST errors never redirect randomly to '/'.
    */
-  private back(req: Request): string {
+  private resolveReturnUrl(req: Request, cleanPath: string): string {
     try {
       const u = new URL(req.get('referer') ?? '');
-
-      if (u.host === req.get('host')) {
+      if (u.host === req.get('host') && u.pathname) {
         return u.pathname + u.search;
       }
     } catch {}
+
+    if (cleanPath === '/account/password') return '/account/password';
+    if (cleanPath === '/account/security-questions') return '/account/security-questions';
+
+    const courseSub = cleanPath.match(/^\/courses\/([^/]+)\/(?:faculty|delete)$/);
+    if (courseSub) return `/courses/${courseSub[1]}`;
+
+    if (cleanPath.startsWith('/grades/')) {
+      const courseId = req.body?.courseId;
+      if (typeof courseId === 'string' && UUID_RE.test(courseId)) {
+        return `/courses/${courseId}/enrollments`;
+      }
+      return '/courses';
+    }
+
+    const studentEnroll = cleanPath.match(/^\/students\/([^/]+)\/enrollments/);
+    if (studentEnroll) return `/students/${studentEnroll[1]}/enrollments`;
+
+    if (cleanPath.startsWith('/enrollments/self/') && cleanPath.endsWith('/drop')) return '/enrollments';
+    if (cleanPath.startsWith('/enrollments/self/')) return '/courses';
 
     return '/';
   }

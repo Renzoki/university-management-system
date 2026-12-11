@@ -56,6 +56,11 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/validate")
+    public ResponseEntity<Void> validateToken(){
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/security-questions")
     public ResponseEntity<SecurityQuestionsResponse> getSecurityQuestions(
             @AuthenticationPrincipal AuthenticatedUser user,

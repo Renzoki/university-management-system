@@ -40,6 +40,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/auth/security-questions").authenticated()
                         .requestMatchers(HttpMethod.POST, "/auth/security-answers").authenticated()
                         .requestMatchers(HttpMethod.POST, "/auth/change-password").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/auth/validate").authenticated()
                         .anyRequest().denyAll()
                 )
                 .exceptionHandling(ex -> ex

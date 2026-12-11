@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import org.p4.academicservice.model.entity.base.Person;
 import org.p4.academicservice.model.entity.enums.FacultyStatus;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,7 +17,7 @@ public class Faculty extends Person {
     private FacultyStatus status;
 
     @OneToMany(mappedBy = "faculty")
-    private List<Course> courseList;
+    private List<Course> courseList = new ArrayList<>();
 
     public Faculty() {}
 

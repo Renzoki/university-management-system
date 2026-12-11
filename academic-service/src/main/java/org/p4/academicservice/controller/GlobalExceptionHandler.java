@@ -75,6 +75,7 @@ public class GlobalExceptionHandler {
             EnrollmentNotActiveException.class,
             EnrollmentStillActiveException.class,
             StudentNotEnrolledException.class,
+            StudentNotEligibleForEnrollmentException.class,
             StudentNotEnrolledInCourseException.class
     })
     public ResponseEntity<ErrorDTO> handleBadRequest(RuntimeException ex) {

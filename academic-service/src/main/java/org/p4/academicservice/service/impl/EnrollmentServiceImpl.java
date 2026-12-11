@@ -37,7 +37,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     public UUID getEnrollmentStudentId(UUID enrollmentId){
         Enrollment enrollment =  enrollmentRepository.findById(enrollmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Enrollment", "id", enrollmentId));
-         return enrollment.getStudent().getId();
+        return enrollment.getStudent().getId();
     }
 
     @Override
@@ -53,7 +53,9 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new ResourceNotFoundException("Course", "id", courseId));
 
-        if(role == UserRole.FACULTY && !employeeId.equals(course.getFaculty().getId())){
+        if (role == UserRole.FACULTY
+                && (course.getFaculty() == null
+                || !employeeId.equals(course.getFaculty().getId()))) {
             throw new FacultyNotAssignedToCourseException(employeeId, course.getCourseCode());
         }
         return course.getEnrollmentList();
@@ -67,15 +69,13 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new ResourceNotFoundException("Course", "id", courseId));
 
-        if(course.getStatus() != CourseStatus.OFFERED){
+        if (course.getStatus() != CourseStatus.OFFERED) {
             throw new CourseNotOfferedException(courseId);
         }
 
-        if (student.getStatus() == StudentStatus.ON_LEAVE ||
-                student.getStatus() == StudentStatus.SUSPENDED) {
-            throw new StudentNotEligibleForEnrollmentException(
-                    studentId, student.getStatus()
-            );
+        if (student.getStatus() == StudentStatus.ON_LEAVE
+                || student.getStatus() == StudentStatus.SUSPENDED) {
+            throw new StudentNotEligibleForEnrollmentException(studentId, student.getStatus());
         }
 
         if (course.getFaculty() == null) {

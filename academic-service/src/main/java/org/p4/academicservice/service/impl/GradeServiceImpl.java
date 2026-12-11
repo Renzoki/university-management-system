@@ -88,9 +88,8 @@ public class GradeServiceImpl implements GradeService {
     }
 
     private void validateFacultyAssignment(UUID actorId, Enrollment enrollment, UserRole role){
-        UUID facultyId = enrollment.getCourse().getFaculty().getId();
-
         if (role != UserRole.FACULTY) return;
+
         Faculty faculty = enrollment.getCourse().getFaculty();
         if (faculty == null || !actorId.equals(faculty.getId())) {
             throw new FacultyNotAssignedToCourseException(actorId, enrollment.getCourse().getCourseCode());

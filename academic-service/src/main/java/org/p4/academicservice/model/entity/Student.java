@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import org.p4.academicservice.model.entity.base.Person;
 import org.p4.academicservice.model.entity.enums.StudentStatus;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,7 +20,7 @@ public class Student extends Person {
             mappedBy = "student",
             cascade = CascadeType.ALL,
             orphanRemoval = true)
-    private List<Enrollment> enrollmentList;
+    private List<Enrollment> enrollmentList = new ArrayList<>();
 
     public Student() {}
 

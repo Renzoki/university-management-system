@@ -4,9 +4,7 @@ import org.p4.academicservice.exception.ResourceNotFoundException;
 import org.p4.academicservice.exception.StudentEmailAlreadyExistsException;
 import org.p4.academicservice.model.dto.request.NewStudentRequest;
 import org.p4.academicservice.model.dto.request.UpdateStudentRequest;
-import org.p4.academicservice.model.entity.Enrollment;
 import org.p4.academicservice.model.entity.Student;
-import org.p4.academicservice.repository.EnrollmentRepository;
 import org.p4.academicservice.repository.StudentRepository;
 import org.p4.academicservice.service.StudentService;
 import org.springframework.stereotype.Service;
@@ -17,11 +15,9 @@ import java.util.UUID;
 @Service
 public class StudentServiceImpl implements StudentService {
     private final StudentRepository studentRepository;
-    private final EnrollmentRepository enrollmentRepository;
 
-    public StudentServiceImpl(StudentRepository studentRepository, EnrollmentRepository enrollmentRepository){
+    public StudentServiceImpl(StudentRepository studentRepository){
         this.studentRepository = studentRepository;
-        this.enrollmentRepository = enrollmentRepository;
     }
 
     @Override
@@ -32,10 +28,7 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public List<Student> getAllStudents() {
-        return enrollmentRepository.findAll()
-                .stream()
-                .map(Enrollment::getStudent)
-                .toList();
+        return studentRepository.findAll();
     }
 
     @Override

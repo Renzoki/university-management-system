@@ -1,0 +1,27 @@
+<h1>Courses</h1>
+<form method="get" action="/courses" class="bar">
+  <input name="q" value="{{q}}" maxlength="100" placeholder="Search by name or code">
+  <button type="submit">Search</button>
+  {{#if isAdmin}}<a class="btn" href="/courses/new">New course</a>{{/if}}
+</form>
+<table>
+  <tr><th>Code</th><th>Name</th><th>Status</th><th>Professor</th><th></th></tr>
+  {{#each courses}}
+  <tr>
+    <td>{{courseCode}}</td>
+    <td><a href="/courses/{{id}}">{{name}}</a></td>
+    <td>{{status}}</td>
+    <td>{{#if faculty}}{{faculty.firstName}} {{faculty.lastName}}{{else}}<span class="muted">Unassigned</span>{{/if}}</td>
+    <td>
+      {{#if @root.isStudent}}
+        {{#if (eq status "OFFERED")}}
+        <form method="post" action="/enrollments/self/{{id}}"><input type="hidden" name="_csrf" value="{{@root.csrf}}"><button type="submit">Enroll</button></form>
+        {{/if}}
+      {{/if}}
+      {{#if @root.isAdmin}}<a href="/courses/{{id}}/edit">Edit</a>{{/if}}
+    </td>
+  </tr>
+  {{else}}
+  <tr><td colspan="5" class="muted">No courses found.</td></tr>
+  {{/each}}
+</table>

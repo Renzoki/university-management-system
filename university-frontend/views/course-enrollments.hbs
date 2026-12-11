@@ -1,0 +1,26 @@
+<h1>{{course.name}}</h1>
+<p class="muted">{{course.courseCode}} · enrolled students</p>
+<table>
+  <tr><th>Student</th><th>Email</th><th>Status</th><th>Grade</th><th>Set grade (0–100)</th></tr>
+  {{#each enrollments}}
+  <tr>
+    <td>{{student.lastName}}, {{student.firstName}}</td>
+    <td>{{student.email}}</td>
+    <td>{{status}}</td>
+    <td>{{#if grade}}{{grade.rawGrade}} ({{grade.gradeEquivalent}}){{else}}<span class="muted">—</span>{{/if}}</td>
+    <td>
+      {{#if active}}
+      <form method="post" action="/grades/{{enrollmentId}}">
+        <input type="hidden" name="_csrf" value="{{@root.csrf}}">
+        <input type="hidden" name="courseId" value="{{@root.course.id}}">
+        <input name="rawGrade" type="number" min="0" max="100" step="0.01" required style="width:6rem">
+        <button type="submit">Save</button>
+      </form>
+      {{/if}}
+    </td>
+  </tr>
+  {{else}}
+  <tr><td colspan="5" class="muted">No students enrolled.</td></tr>
+  {{/each}}
+</table>
+<p><a href="/courses/{{course.id}}">← Back to course</a></p>

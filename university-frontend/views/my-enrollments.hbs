@@ -1,0 +1,14 @@
+<h1>My enrollments</h1>
+<table>
+  <tr><th>Course</th><th>Status</th><th>Grade</th><th></th></tr>
+  {{#each enrollments}}
+  <tr>
+    <td><a href="/courses/{{course.id}}">{{course.courseCode}} – {{course.name}}</a></td>
+    <td>{{status}}</td>
+    <td>{{#if grade}}{{grade.rawGrade}} ({{grade.gradeEquivalent}}){{else}}<span class="muted">Not graded</span>{{/if}}</td>
+    <td>{{#if active}}<form method="post" action="/enrollments/self/{{enrollmentId}}/drop"><input type="hidden" name="_csrf" value="{{@root.csrf}}"><button type="submit" class="danger">Drop</button></form>{{/if}}</td>
+  </tr>
+  {{else}}
+  <tr><td colspan="4" class="muted">You have no enrollments. <a href="/courses">Browse courses</a>.</td></tr>
+  {{/each}}
+</table>

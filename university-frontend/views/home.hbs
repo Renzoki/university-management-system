@@ -1,0 +1,16 @@
+<h1>Welcome</h1>
+{{#if lastLogin}}
+<div class="notice">
+  <strong>Account activity</strong><br>
+  {{#if lastLogin.at}}Last successful sign-in: {{lastLogin.at}} from {{lastLogin.ip}}.{{else}}This is your first sign-in.{{/if}}
+  {{#if lastLogin.failedAt}}<br>Last <em>failed</em> sign-in attempt: {{lastLogin.failedAt}} from {{lastLogin.failedIp}}. If this wasn't you, change your password.{{/if}}
+</div>
+{{/if}}
+<p>Signed in as <strong>{{user.email}}</strong> ({{roleLabel}}).</p>
+<ul>
+  <li><a href="/courses">Browse and search courses</a></li>
+  {{#if isStudent}}<li><a href="/enrollments">My enrollments and grades</a></li>{{/if}}
+  {{#if isFaculty}}<li>Open a course to see its students and set grades.</li>{{/if}}
+  {{#if isAdmin}}<li><a href="/students">Manage student enrollments</a></li><li><a href="/courses/new">Create a course</a></li><li><a href="/admin/logs">Security logs</a></li>{{/if}}
+  <li><a href="/account/security-questions">Set up security questions</a></li>
+</ul>

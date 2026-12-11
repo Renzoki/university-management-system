@@ -1,0 +1,27 @@
+<h1>{{student.firstName}} {{student.lastName}}</h1>
+<p class="muted">{{student.email}}</p>
+<div class="card">
+  <form method="post" action="/students/{{student.id}}/enrollments">
+    <input type="hidden" name="_csrf" value="{{csrf}}">
+    <label for="courseId">Enroll in course</label>
+    <select id="courseId" name="courseId" required>
+      <option value="">Choose…</option>
+      {{#each courses}}<option value="{{id}}">{{courseCode}} – {{name}}</option>{{/each}}
+    </select>
+    <button type="submit">Enroll</button>
+  </form>
+</div>
+<table>
+  <tr><th>Course</th><th>Status</th><th>Grade</th><th></th></tr>
+  {{#each enrollments}}
+  <tr>
+    <td>{{course.courseCode}} – {{course.name}}</td>
+    <td>{{status}}</td>
+    <td>{{#if grade}}{{grade.rawGrade}} ({{grade.gradeEquivalent}}){{else}}<span class="muted">Not graded</span>{{/if}}</td>
+    <td>{{#if active}}<form method="post" action="/students/{{@root.student.id}}/enrollments/{{enrollmentId}}/drop"><input type="hidden" name="_csrf" value="{{@root.csrf}}"><button type="submit" class="danger">Drop</button></form>{{/if}}</td>
+  </tr>
+  {{else}}
+  <tr><td colspan="4" class="muted">No enrollments.</td></tr>
+  {{/each}}
+</table>
+<p><a href="/students">← Back to students</a></p>

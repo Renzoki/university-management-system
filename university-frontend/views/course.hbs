@@ -1,0 +1,28 @@
+<h1>{{course.name}}</h1>
+<p><strong>Code:</strong> {{course.courseCode}}<br>
+<strong>Status:</strong> {{course.status}}<br>
+<strong>Professor:</strong> {{#if course.faculty}}{{course.faculty.firstName}} {{course.faculty.lastName}} ({{course.faculty.email}}){{else}}Unassigned{{/if}}</p>
+
+{{#if isStudent}}{{#if (eq course.status "OFFERED")}}
+<form method="post" action="/enrollments/self/{{course.id}}"><input type="hidden" name="_csrf" value="{{csrf}}"><button type="submit">Enroll in this course</button></form>
+{{/if}}{{/if}}
+
+{{#if isAdmin}}
+<div class="card">
+  <form method="post" action="/courses/{{course.id}}/faculty">
+    <input type="hidden" name="_csrf" value="{{csrf}}">
+    <label for="facultyId">Assign professor</label>
+    <select id="facultyId" name="facultyId" required>
+      <option value="">Choose…</option>
+      {{#each faculty}}<option value="{{id}}">{{lastName}}, {{firstName}} ({{email}})</option>{{/each}}
+    </select>
+    <button type="submit">Assign</button>
+  </form>
+</div>
+<div>
+  <a class="btn" href="/courses/{{course.id}}/edit">Edit</a>
+  <form method="post" action="/courses/{{course.id}}/delete" style="display:inline"><input type="hidden" name="_csrf" value="{{csrf}}"><button type="submit" class="danger">Delete</button></form>
+</div>
+{{/if}}
+{{#unless isStudent}}<p><a class="btn" href="/courses/{{course.id}}/enrollments">View enrolled students</a></p>{{/unless}}
+<p><a href="/courses">← Back to courses</a></p>

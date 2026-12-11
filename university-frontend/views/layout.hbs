@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}} · University Portal</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+{{#if user}}
+<header>
+  <a class="brand" href="/">University Portal</a>
+  <nav>
+    <a href="/courses">Courses</a>
+    {{#if isStudent}}<a href="/enrollments">My enrollments</a>{{/if}}
+    {{#if isAdmin}}<a href="/students">Students</a><a href="/admin/logs">Logs</a>{{/if}}
+    <a href="/account/security-questions">Security questions</a>
+    <a href="/account/password">Change password</a>
+  </nav>
+  <form method="post" action="/logout">
+<input type="hidden" name="_csrf" value="{{csrf}}">
+    <span>{{user.email}} ({{roleLabel}})</span>
+    <button type="submit" class="secondary">Log out</button>
+  </form>
+</header>
+{{/if}}
+<main>
+{{#if flash}}<div class="flash {{flash.type}}">{{flash.message}}</div>{{/if}}
+{{{body}}}
+</main>
+</body>
+</html>

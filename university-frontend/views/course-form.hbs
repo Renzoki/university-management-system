@@ -1,0 +1,20 @@
+<h1>{{title}}</h1>
+{{#if error}}
+  <div class="notice error" role="alert">
+    {{error}}
+  </div>
+{{/if}}
+<form method="post" action="{{action}}" class="card">
+  <input type="hidden" name="_csrf" value="{{csrf}}">
+  <label for="courseName">Course name</label>
+  <input id="courseName" name="courseName" value="{{course.name}}">
+  <small class="hint">10–100 characters</small>
+  <label for="courseCode">Course code</label>
+  <input id="courseCode" name="courseCode" value="{{course.courseCode}}">
+  <small class="hint">Exactly 7 characters</small>
+  {{#if statuses}}
+  <label for="status">Status</label>
+  <select id="status" name="status">{{#each statuses}}<option value="{{s}}" {{#if selected}}selected{{/if}}>{{s}}</option>{{/each}}</select>
+  {{/if}}
+  <button type="submit">Save</button> <a href="/courses">Cancel</a>
+</form>

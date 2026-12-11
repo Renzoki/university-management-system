@@ -1,0 +1,9 @@
+<h1>Students</h1>
+<table>
+  <tr><th>Name</th><th>Email</th><th>Status</th><th></th></tr>
+  {{#each students}}
+  <tr><td>{{lastName}}, {{firstName}}</td><td>{{email}}</td><td>{{status}}</td><td><a href="/students/{{id}}/enrollments">Enrollments</a></td></tr>
+  {{else}}
+  <tr><td colspan="4" class="muted">No students.</td></tr>
+  {{/each}}
+</table>

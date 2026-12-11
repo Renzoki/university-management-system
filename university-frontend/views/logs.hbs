@@ -1,0 +1,10 @@
+<h1>Security logs</h1>
+<p class="muted">Most recent 300 events.</p>
+<table>
+  <tr><th>Time (UTC)</th><th>Event</th><th>Outcome</th><th>User</th><th>IP</th><th>Request</th><th>Detail</th></tr>
+  {{#each entries}}
+  <tr><td>{{time}}</td><td>{{event}}</td><td>{{outcome}}</td><td>{{user}}</td><td>{{ip}}</td><td>{{method}} {{path}}</td><td>{{detail}}</td></tr>
+  {{else}}
+  <tr><td colspan="7" class="muted">No events yet.</td></tr>
+  {{/each}}
+</table>
